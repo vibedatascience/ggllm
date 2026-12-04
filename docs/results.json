@@ -1,0 +1,26 @@
+{
+ "model": "ggllm-v8",
+ "metric": "share of requests where the code runs in R and does what was asked",
+ "sets": {
+  "natural_requests_real_data_40": {
+   "v5": 0.95,
+   "v8": 0.9
+  },
+  "held_out_wording_300": {
+   "v5": 0.73,
+   "v8": 0.817
+  },
+  "polish_requests_100": {
+   "v5": 0.0,
+   "v8": 0.99
+  },
+  "original_templates_150": {
+   "v5": 1.0,
+   "v8": 1.0
+  },
+  "unseen_screencast_notebooks_29": {
+   "v5": 0.241,
+   "v8": 0.379
+  }
+ }
+}

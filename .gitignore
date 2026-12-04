@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+data/
+data_v5/
+data_v7/
+logs/
+*.partial

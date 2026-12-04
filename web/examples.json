@@ -1,0 +1,130 @@
+[
+ {
+  "dataset": "beer_awards",
+  "schema": "beer_awards(medal:cat_few, state:cat_many, category:cat_many, year:num)",
+  "prompt": "top 15 states by number of medals",
+  "code": "beer_awards %>%\n  count(state, sort = TRUE) %>%\n  head(15) %>%\n  mutate(state = fct_reorder(state, n)) %>%\n  ggplot(aes(n, state)) +\n  geom_col() +\n  labs(y = \"\")",
+  "img": "ex/1.png",
+  "nplots": 1
+ },
+ {
+  "dataset": "premier_league",
+  "schema": "premier_league(HomeTeam:cat_many, FTR:cat_few, HS:num, HST:num, FTHG:num, Date:date)",
+  "prompt": "top 10 HomeTeam by total FTHG, make it polished",
+  "code": "premier_league %>%\n  group_by(HomeTeam) %>%\n  summarize(total = sum(FTHG, na.rm = TRUE), n = n()) %>%\n  arrange(desc(total)) %>%\n  head(10) %>%\n  mutate(HomeTeam = fct_reorder(HomeTeam, total)) %>%\n  ggplot(aes(total, HomeTeam)) +\n  geom_col(fill = \"#7F055F\") +\n  labs(y = \"\") +\n  theme_minimal(base_size = 12) +\n  theme(\n    plot.background = element_rect(fill = \"#F2F4F8\", colour = \"#F2F4F8\"),\n    panel.background = element_rect(fill = \"#F2F4F8\", colour = \"#F2F4F8\"),\n    text = element_text(colour = \"#151C28\"),\n    axis.text = element_text(colour = \"#151C28\"),\n    plot.title = element_text(face = \"bold\", size = 16),\n    plot.title.position = \"plot\",\n    plot.caption.position = \"plot\",\n    panel.grid.minor = element_blank(),\n    axis.ticks = element_blank(),\n    legend.position = \"top\",\n    plot.margin = margin(10, 10, 10, 10)\n  )",
+  "img": "ex/2.png",
+  "nplots": 1
+ },
+ {
+  "dataset": "netflix_titles",
+  "schema": "netflix_titles(type:cat_few, rating:cat, country:cat_many, release_year:num, date_added:date)",
+  "prompt": "titles added over time by type",
+  "code": "netflix_titles %>%\n  count(year = year(date_added), type) %>%\n  ggplot(aes(year, n, color = type)) +\n  geom_line() +\n  expand_limits(y = 0)",
+  "img": "ex/3.png",
+  "nplots": 1
+ },
+ {
+  "dataset": "spotify",
+  "schema": "spotify(genre:cat_few, subgenre:cat_many, danceability:num, energy:num, tempo:num, release_date:date)",
+  "prompt": "do eda",
+  "code": "# ---- every numeric column\nspotify %>%\n  pivot_longer(c(danceability, energy, tempo), names_to = \"metric\", values_to = \"value\") %>%\n  ggplot(aes(value)) +\n  geom_histogram() +\n  facet_wrap(~ metric, scales = \"free\")\n\n# ---- most common genre\nspotify %>%\n  count(genre, sort = TRUE) %>%\n  mutate(genre = fct_reorder(genre, n)) %>%\n  ggplot(aes(n, genre)) +\n  geom_col() +\n  labs(y = \"\")\n\n# ---- most common subgenre\nspotify %>%\n  count(subgenre, sort = TRUE) %>%\n  head(15) %>%\n  mutate(subgenre = fct_reorder(subgenre, n)) %>%\n  ggplot(aes(n, subgenre)) +\n  geom_col() +\n  labs(y = \"\")\n\n# ---- danceability by genre\nspotify %>%\n  mutate(genre = fct_reorder(genre, danceability)) %>%\n  ggplot(aes(danceability, genre)) +\n  geom_boxplot() +\n  labs(y = \"\")\n\n# ---- energy vs danceability\nspotify %>%\n  ggplot(aes(danceability, energy, color = genre)) +\n  geom_point(alpha = .5)\n\n# ---- rows per year\nspotify %>%\n  count(year = year(release_date)) %>%\n  ggplot(aes(year, n)) +\n  geom_line() +\n  expand_limits(y = 0)",
+  "img": "ex/4.png",
+  "nplots": 6
+ },
+ {
+  "dataset": "penguins",
+  "schema": "penguins(species:cat_few, island:cat_few, bill_length_mm:num, flipper_length_mm:num, body_mass_g:num)",
+  "prompt": "body_mass_g vs flipper_length_mm colored by species with a trend line, dark mode",
+  "code": "penguins %>%\n  ggplot(aes(flipper_length_mm, body_mass_g, color = species)) +\n  geom_point(alpha = .5) +\n  geom_smooth(method = \"lm\") +\n  theme_minimal(base_size = 12) +\n  theme(\n    plot.background = element_rect(fill = \"#151C28\", colour = \"#151C28\"),\n    panel.background = element_rect(fill = \"#151C28\", colour = \"#151C28\"),\n    text = element_text(colour = \"#F2F4F8\"),\n    axis.text = element_text(colour = \"#F2F4F8\"),\n    plot.title = element_text(face = \"bold\", size = 16),\n    plot.title.position = \"plot\",\n    plot.caption.position = \"plot\",\n    panel.grid.minor = element_blank(),\n    axis.ticks = element_blank(),\n    legend.position = \"top\",\n    plot.margin = margin(10, 10, 10, 10)\n  )",
+  "img": "ex/5.png",
+  "nplots": 1
+ },
+ {
+  "dataset": "beer_awards",
+  "schema": "beer_awards(medal:cat_few, state:cat_many, category:cat_many, year:num)",
+  "prompt": "medals per year stacked by medal",
+  "code": "beer_awards %>%\n  count(year, medal) %>%\n  ggplot(aes(year, n, fill = medal)) +\n  geom_col()",
+  "img": "ex/6.png",
+  "nplots": 1
+ },
+ {
+  "dataset": "netflix_titles",
+  "schema": "netflix_titles(type:cat_few, rating:cat, country:cat_many, release_year:num, date_added:date)",
+  "prompt": "top 15 countries by number of titles, on a paper background",
+  "code": "netflix_titles %>%\n  count(country, sort = TRUE) %>%\n  head(15) %>%\n  mutate(country = fct_reorder(country, n)) %>%\n  ggplot(aes(n, country)) +\n  geom_col(fill = \"#b20e10\") +\n  labs(y = \"\") +\n  theme_minimal(base_size = 12) +\n  theme(\n    plot.background = element_rect(fill = \"#fafafa\", colour = \"#fafafa\"),\n    panel.background = element_rect(fill = \"#fafafa\", colour = \"#fafafa\"),\n    text = element_text(colour = \"#151C28\"),\n    axis.text = element_text(colour = \"#151C28\"),\n    plot.title = element_text(face = \"bold\", size = 16),\n    plot.title.position = \"plot\",\n    plot.caption.position = \"plot\",\n    panel.grid.minor = element_blank(),\n    axis.ticks = element_blank(),\n    legend.position = \"top\",\n    plot.margin = margin(10, 10, 10, 10)\n  )",
+  "img": "ex/7.png",
+  "nplots": 1
+ },
+ {
+  "dataset": "board_games",
+  "schema": "board_games(publisher:cat_many, average_rating:num, users_rated:num_skew, playing_time:num, year_published:num)",
+  "prompt": "do eda",
+  "code": "# ---- every numeric column\nboard_games %>%\n  pivot_longer(c(average_rating, users_rated, playing_time, year_published), names_to = \"metric\", values_to = \"value\") %>%\n  ggplot(aes(value)) +\n  geom_histogram() +\n  facet_wrap(~ metric, scales = \"free\")\n\n# ---- most common publisher\nboard_games %>%\n  count(publisher, sort = TRUE) %>%\n  head(15) %>%\n  mutate(publisher = fct_reorder(publisher, n)) %>%\n  ggplot(aes(n, publisher)) +\n  geom_col() +\n  labs(y = \"\")\n\n# ---- average_rating by publisher\nboard_games %>%\n  mutate(publisher = fct_lump(publisher, 10), publisher = fct_reorder(publisher, average_rating)) %>%\n  ggplot(aes(average_rating, publisher)) +\n  geom_boxplot() +\n  labs(y = \"\")\n\n# ---- users_rated vs average_rating\nboard_games %>%\n  ggplot(aes(average_rating, users_rated)) +\n  geom_point(alpha = .5) +\n  scale_y_log10(labels = comma)",
+  "img": "ex/8.png",
+  "nplots": 4
+ },
+ {
+  "dataset": "big_tech",
+  "schema": "big_tech(stock_symbol:cat_few, close:num, volume_m:num_skew, date:date)",
+  "prompt": "close over time per stock_symbol, make it polished",
+  "code": "big_tech %>%\n  group_by(year = year(date), stock_symbol) %>%\n  summarize(average = mean(close, na.rm = TRUE), n = n()) %>%\n  ggplot(aes(year, average, color = stock_symbol)) +\n  geom_line() +\n  expand_limits(y = 0) +\n  theme_minimal(base_size = 12) +\n  theme(\n    plot.background = element_rect(fill = \"#F2F4F8\", colour = \"#F2F4F8\"),\n    panel.background = element_rect(fill = \"#F2F4F8\", colour = \"#F2F4F8\"),\n    text = element_text(colour = \"#151C28\"),\n    axis.text = element_text(colour = \"#151C28\"),\n    plot.title = element_text(face = \"bold\", size = 16),\n    plot.title.position = \"plot\",\n    plot.caption.position = \"plot\",\n    panel.grid.minor = element_blank(),\n    axis.ticks = element_blank(),\n    legend.position = \"top\",\n    plot.margin = margin(10, 10, 10, 10)\n  )",
+  "img": "ex/9.png",
+  "nplots": 1
+ },
+ {
+  "dataset": "coffee",
+  "schema": "coffee(country:cat, process:cat_few, aroma:num, flavor:num, total_cup_points:num, grading_date:date)",
+  "prompt": "total_cup_points by country, sorted boxplots",
+  "code": "coffee %>%\n  mutate(country = fct_lump(country, 10), country = fct_reorder(country, total_cup_points)) %>%\n  ggplot(aes(total_cup_points, country)) +\n  geom_boxplot() +\n  labs(y = \"\")",
+  "img": "ex/10.png",
+  "nplots": 1
+ },
+ {
+  "dataset": "spotify",
+  "schema": "spotify(genre:cat_few, subgenre:cat_many, danceability:num, energy:num, tempo:num, release_date:date)",
+  "prompt": "Top 10 Subgenres by average Danceability",
+  "code": "spotify %>%\n  group_by(subgenre) %>%\n  summarize(average = mean(danceability, na.rm = TRUE), n = n()) %>%\n  arrange(desc(average)) %>%\n  head(10) %>%\n  mutate(subgenre = fct_reorder(subgenre, average)) %>%\n  ggplot(aes(average, subgenre)) +\n  geom_col() +\n  labs(y = \"\")",
+  "img": "ex/11.png",
+  "nplots": 1
+ },
+ {
+  "dataset": "himalaya",
+  "schema": "himalaya(peak:cat, season:cat_few, highpoint_metres:num, members:num, hired_staff:num, basecamp_date:date)",
+  "prompt": "top 5 peak by total members, dark mode",
+  "code": "himalaya %>%\n  group_by(peak) %>%\n  summarize(total = sum(members, na.rm = TRUE), n = n()) %>%\n  arrange(desc(total)) %>%\n  head(5) %>%\n  mutate(peak = fct_reorder(peak, total)) %>%\n  ggplot(aes(total, peak)) +\n  geom_col(fill = \"#ABFF4F\") +\n  labs(y = \"\") +\n  theme_minimal(base_size = 12) +\n  theme(\n    plot.background = element_rect(fill = \"#151C28\", colour = \"#151C28\"),\n    panel.background = element_rect(fill = \"#151C28\", colour = \"#151C28\"),\n    text = element_text(colour = \"#F2F4F8\"),\n    axis.text = element_text(colour = \"#F2F4F8\"),\n    plot.title = element_text(face = \"bold\", size = 16),\n    plot.title.position = \"plot\",\n    plot.caption.position = \"plot\",\n    panel.grid.minor = element_blank(),\n    axis.ticks = element_blank(),\n    legend.position = \"top\",\n    plot.margin = margin(10, 10, 10, 10)\n  )",
+  "img": "ex/12.png",
+  "nplots": 1
+ },
+ {
+  "dataset": "tour_de_france",
+  "schema": "tour_de_france(nationality:cat_few, distance:num, age:num, stage_wins:num, start_date:date)",
+  "prompt": "tell me about distance",
+  "code": "# ---- distribution of distance\ntour_de_france %>%\n  ggplot(aes(distance)) +\n  geom_histogram()\n\n# ---- distance by nationality\ntour_de_france %>%\n  mutate(nationality = fct_reorder(nationality, distance)) %>%\n  ggplot(aes(distance, nationality)) +\n  geom_boxplot() +\n  labs(y = \"\")\n\n# ---- distance vs age\ntour_de_france %>%\n  ggplot(aes(age, distance)) +\n  geom_point(alpha = .5)\n\n# ---- distance vs stage_wins\ntour_de_france %>%\n  ggplot(aes(stage_wins, distance)) +\n  geom_point(alpha = .5)\n\n# ---- average distance per year\ntour_de_france %>%\n  group_by(year = year(start_date)) %>%\n  summarize(average = mean(distance, na.rm = TRUE), n = n()) %>%\n  ggplot(aes(year, average)) +\n  geom_line() +\n  expand_limits(y = 0)",
+  "img": "ex/13.png",
+  "nplots": 5
+ },
+ {
+  "dataset": "penguins",
+  "schema": "penguins(species:cat_few, island:cat_few, bill_length_mm:num, flipper_length_mm:num, body_mass_g:num)",
+  "prompt": "explore the penguins data",
+  "code": "# ---- every numeric column\npenguins %>%\n  pivot_longer(c(bill_length_mm, flipper_length_mm, body_mass_g), names_to = \"metric\", values_to = \"value\") %>%\n  ggplot(aes(value)) +\n  geom_histogram() +\n  facet_wrap(~ metric, scales = \"free\")\n\n# ---- most common species\npenguins %>%\n  count(species, sort = TRUE) %>%\n  mutate(species = fct_reorder(species, n)) %>%\n  ggplot(aes(n, species)) +\n  geom_col() +\n  labs(y = \"\")\n\n# ---- most common island\npenguins %>%\n  count(island, sort = TRUE) %>%\n  mutate(island = fct_reorder(island, n)) %>%\n  ggplot(aes(n, island)) +\n  geom_col() +\n  labs(y = \"\")\n\n# ---- bill_length_mm by species\npenguins %>%\n  mutate(species = fct_reorder(species, bill_length_mm)) %>%\n  ggplot(aes(bill_length_mm, species)) +\n  geom_boxplot() +\n  labs(y = \"\")\n\n# ---- flipper_length_mm vs bill_length_mm\npenguins %>%\n  ggplot(aes(bill_length_mm, flipper_length_mm, color = species)) +\n  geom_point(alpha = .5)",
+  "img": "ex/14.png",
+  "nplots": 5
+ },
+ {
+  "dataset": "coffee",
+  "schema": "coffee(country:cat, process:cat_few, aroma:num, flavor:num, total_cup_points:num, grading_date:date)",
+  "prompt": "distribution of total_cup_points where process is \"Washed\"",
+  "code": "coffee %>%\n  filter(process == \"Washed\") %>%\n  ggplot(aes(total_cup_points)) +\n  geom_histogram()",
+  "img": "ex/15.png",
+  "nplots": 1
+ },
+ {
+  "dataset": "premier_league",
+  "schema": "premier_league(HomeTeam:cat_many, FTR:cat_few, HS:num, HST:num, FTHG:num, Date:date)",
+  "prompt": "radial chart of FTHG by HomeTeam with donut 0.3, with minimal theme, no legend",
+  "code": "premier_league %>%\n  ggplot(aes(FTHG, fill = HomeTeam)) +\n  geom_histogram(bins = 30, alpha = 0.65, position = \"identity\") +\n  theme_minimal(base_size = 12) +\n  theme(legend.position = \"none\")",
+  "img": "ex/16.png",
+  "nplots": 1
+ }
+]
